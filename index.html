@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0611">
+  <title>Sen uchun — Oydina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="vignette"></div>
+
+    <!-- Papkaga music.mp3 nomi bilan tashlangan qo'shiq -->
+    <audio id="bgMusic" src="music.mp3" autoplay loop preload="auto"></audio>
+
+    <!-- Yuqori o'ng burchakda musiqa tugmasi -->
+    <button class="music-btn" id="musicBtn" type="button" aria-label="Musiqani yoqish yoki o'chirish">
+      <span>♪</span>
+      <span id="musicLabel">Musiqa: O‘chiq</span>
+    </button>
+
+    <!-- 1-bosqich: Konvert ostidagi boshqaruv -->
+    <div class="envelope-ui" id="envelopeUi">
+      <p class="sub-hint">YURAGIMDAN CHIQKAN SO‘ZLAR</p>
+      <button class="primary-btn" id="openBtn" type="button">KONVERTNI OCHISH</button>
+    </div>
+
+    <!-- 2-bosqich: Samimiy uzr otkritkasi -->
+    <section class="modal-overlay" id="cardModal" aria-live="polite">
+      <div class="modal-card">
+        <p class="card-tag">CHIN DILDAN UZR</p>
+        <h2 class="card-title">Kechir meni, Oydina</h2>
+        <div class="card-divider"><span></span>♡<span></span></div>
+
+        <p class="card-text">
+          Oydina, rostini aytsam, sening ko‘nglingni og‘ritib qo‘yganimdan beri o‘zimni
+          qo‘ygani joy topolmayapman. Ba’zida o‘ylamay aytgan gapim yoki qilgan ishim
+          seni qanchalik ranjitishini keyinroq, sen xafa bo‘lganingda chuqurroq his qilaman.
+        </p>
+
+        <p class="card-text">
+          Sen mening hayotimdagi eng chiroyli, eng mehrli va eng qadrli insonlardansan.
+          Sening birgina ovozing, kulging yoki menga ishonib qarashing ham men uchun
+          hammasidan ustun. Seni xafa qilib qo‘yish — men uchun eng og‘ir narsa.
+        </p>
+
+        <p class="card-text">
+          Agar meni kechirsang, bu safar shunchaki gap bilan emas, balki mehrim va
+          e’tiborim bilan xatomni yuvishga harakat qilaman. Menga yana bir bor sening
+          ko‘nglingni olishga imkon ber...
+        </p>
+
+        <p class="card-from">Kamrondan</p>
+
+        <button class="primary-btn" id="continueBtn" type="button">DAVOM ETTIRISH</button>
+      </div>
+    </section>
+
+    <!-- 4-bosqich: Atirgul ostidagi yozuvlar va tugmalar -->
+    <div class="final-ui" id="finalUi" aria-live="polite">
+      <div class="final-titles">
+        <p class="for-you-uz">Har bir nafasimda sen uchun</p>
+        <h1 class="final-name">Oydinam</h1>
+        <p class="final-from">Kamrondan</p>
+      </div>
+
+      <div class="final-controls">
+        <button class="primary-btn heart-btn" id="nextPageBtn" type="button">
+          <span class="heart-beat">♡</span>
+          <span>KEYINGI SAHIFA</span>
+        </button>
+        <button class="ghost-btn" id="replayBtn" type="button">↺ BOSHIDAN KO‘RISH</button>
+      </div>
+    </div>
+
+    <!-- 5-bosqich (1 / 2 sahifa): Samimiy sevgi izhori -->
+    <section class="modal-overlay" id="page1" aria-live="polite">
+      <div class="modal-card">
+        <div class="page-step">1 / 2</div>
+        <div class="card-divider"><span></span>♡<span></span></div>
+        <p class="card-tag">SENDAN YASHIRMAYMAN</p>
+        <h2 class="love-heading">Seni qanchalik yaxshi ko‘rishimni...</h2>
+
+        <p class="card-text">
+          Seni sevish men uchun shunchaki balandparvoz so‘z emas — bu har kuni
+          ko‘nglimda o‘zi bilan birga olib yuradigan sokin va mustahkam tuyg‘u.
+        </p>
+
+        <p class="card-text">
+          Oddiy kunlarim ham sen borliging uchun mazmunliroq, tinchroq va yorug‘roq.
+          Yonimda bo‘lmasang ham, xayolimning bir chetida doim sen borsan.
+        </p>
+
+        <p class="card-text">
+          Sening xaraktering, samimiyating va o‘zingga xos nigohing meni har safar
+          qayta o‘ziga tortadi. Seni shunday borligingcha yaxshi ko‘raman, Oydinam.
+        </p>
+
+        <p class="card-from">Kamrondan</p>
+
+        <div class="page-nav">
+          <button class="primary-btn" id="toPage2Btn" type="button">KEYINGI SAHIFA →</button>
+          <div class="sub-nav-row">
+            <button class="ghost-btn" id="backFromPage1Btn" type="button">ATIRGULGA QAYTISH</button>
+            <button class="ghost-btn" id="replayFromPage1Btn" type="button">↺ BOSHIDAN</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-bosqich (2 / 2 sahifa): Kichik lahzalar qadri (yakuniy sahifa) -->
+    <section class="modal-overlay" id="page2" aria-live="polite">
+      <div class="modal-card">
+        <div class="page-step">2 / 2</div>
+        <div class="card-divider"><span></span>♡<span></span></div>
+        <p class="card-tag">KICHIK LAHZALAR</p>
+        <h2 class="love-heading">Eng qadrli narsa — oddiy daqiqalar</h2>
+
+        <p class="card-text">
+          Hayotda katta voqealardan ko‘ra ko‘proq esda qoladigan narsalar bor:
+          o‘ylamay aytilgan hazil, kutilmagan suhbat yoki shunchaki bir-birimizni
+          tushunib sukut saqlagan paytlar.
+        </p>
+
+        <p class="card-text">
+          Sen bilan o‘tgan har bir oddiy kun men uchun alohida mazmunga ega.
+          Ba’zida o‘sha mayda lahzalarni eslab, o‘zim ham sezmay jilmayib qo‘yaman.
+        </p>
+
+        <p class="card-text">
+          Shu lahzalarning qadrini bilish — men uchun eng muhim saboqlardan biri.
+        </p>
+
+        <p class="card-from">Kamrondan</p>
+
+        <div class="page-nav">
+          <div class="sub-nav-row">
+            <button class="ghost-btn" id="backToPage1Btn" type="button">← OLDINGI</button>
+            <button class="primary-btn" id="backRoseFromPage2Btn" type="button">ATIRGULGA QAYTISH</button>
+          </div>
+          <button class="ghost-btn" id="replayFromPage2Btn" type="button">↺ BOSHIDAN KO‘RISH</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+<!-- <!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0611">
+  <title>Sen uchun — Oydina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="vignette"></div>
+
+    <!-- Papkaga music.mp3 nomi bilan tashlangan qo'shiq -->
+    <audio id="bgMusic" src="music.mp3" autoplay loop preload="auto"></audio>
+
+    <!-- Yuqori o'ng burchakda musiqa tugmasi -->
+    <button class="music-btn" id="musicBtn" type="button" aria-label="Musiqani yoqish yoki o'chirish">
+      <span>♪</span>
+      <span id="musicLabel">Musiqa: O‘chiq</span>
+    </button>
+
+    <!-- 1-bosqich: Konvert ostidagi boshqaruv -->
+    <div class="envelope-ui" id="envelopeUi">
+      <p class="sub-hint">YURAGIMDAN CHIQGAN SO'ZLAR</p>
+      <button class="primary-btn" id="openBtn" type="button">KONVERTNI OCHISH</button>
+    </div>
+
+    <!-- 2-bosqich: Samimiy uzr otkritkasi -->
+    <section class="modal-overlay" id="cardModal" aria-live="polite">
+      <div class="modal-card">
+        <p class="card-tag">CHIN DILDAN UZR</p>
+        <h2 class="card-title">Kechir meni, Oydina</h2>
+        <div class="card-divider"><span></span>♡<span></span></div>
+
+        <p class="card-text">
+          Oydi rostini aytsam sani kunglini ogritib qoyganmdan beri uzimmi
+          qoygani joy topomayma. Bazida oylamay aytga gapm yoo qigan ishim
+          sani qanchali ranjitishini kiyinroq san xafa boganinda chuqurroq his qilama.
+        </p>
+
+        <p class="card-text">
+          Sen mening hayotimdagi eng chiroyli, eng mehrli va eng qadrli insonlardansan.
+          Sening birgina ovozing, kulging yoki menga ishonib qarashing ham men uchun
+          hammasidan ustun. Seni xafa qilib qo‘yish — men uchun eng og‘ir narsa.
+        </p>
+
+        <p class="card-text">
+          Agar meni kechirsang, bu safar shunchaki gap bilan emas, balki mehrim va
+          e’tiborim bilan xatomni yuvishga harakat qilaman. Menga yana bir bor sening
+          ko‘nglingni olishga imkon ber...
+        </p>
+
+        <p class="card-from">Kamrondan</p>
+
+        <button class="primary-btn" id="continueBtn" type="button">DAVOM ETTIRISH</button>
+      </div>
+    </section>
+
+    <!-- 4-bosqich: Atirgul ostidagi yozuvlar va tugmalar -->
+    <div class="final-ui" id="finalUi" aria-live="polite">
+      <div class="final-titles">
+        <p class="for-you-uz">Har bir nafasimda sen uchun</p>
+        <h1 class="final-name">Oydinam</h1>
+        <p class="final-from">Kamrondan</p>
+      </div>
+
+      <div class="final-controls">
+        <button class="primary-btn heart-btn" id="nextPageBtn" type="button">
+          <span class="heart-beat">♡</span>
+          <span>KEYINGI SAHIFA</span>
+        </button>
+        <button class="ghost-btn" id="replayBtn" type="button">↺ BOSHIDAN KO‘RISH</button>
+      </div>
+    </div>
+
+    <!-- 5-bosqich (1-sahifa): Samimiy sevgi izhori -->
+    <section class="modal-overlay" id="page1" aria-live="polite">
+      <div class="modal-card">
+        <div class="page-step">1 / 3</div>
+        <div class="card-divider"><span></span>♡<span></span></div>
+        <p class="card-tag">SENDAN YASHIRMAYMAN</p>
+        <h2 class="love-heading">Seni qanchalik yaxshi ko‘rishimni...</h2>
+
+        <p class="card-text">
+          Seni sevish men uchun shunchaki balandparvoz so‘z emas — bu har kuni
+          ko‘nglimda o‘zi bilan birga olib yuradigan sokin va mustahkam tuyg‘u.
+        </p>
+
+        <p class="card-text">
+          Oddiy kunlarim ham sen borliging uchun mazmunliroq, tinchroq va yorug‘roq.
+          Yonimda bo‘lmasang ham, xayolimning bir chetida doim sen borsan.
+        </p>
+
+        <p class="card-text">
+          Sening xaraktering, samimiyating va o‘zingga xos nigohing meni har safar
+          qayta o‘ziga tortadi. Seni shunday borligingcha yaxshi ko‘raman, Oydina.
+        </p>
+
+        <p class="card-from">Kamrondan</p>
+
+        <div class="page-nav">
+          <button class="primary-btn" id="toPage2Btn" type="button">KEYINGI SAHIFA →</button>
+          <div class="sub-nav-row">
+            <button class="ghost-btn" id="backFromPage1Btn" type="button">ATIRGULGA QAYTISH</button>
+            <button class="ghost-btn" id="replayFromPage1Btn" type="button">↺ BOSHIDAN</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-bosqich (2-sahifa): Kichik lahzalar qadri -->
+    <section class="modal-overlay" id="page2" aria-live="polite">
+      <div class="modal-card">
+        <div class="page-step">2 / 2</div>
+        <div class="card-divider"><span></span>♡<span></span></div>
+        <p class="card-tag">KICHIK LAHZALAR</p>
+        <h2 class="love-heading">Eng qadrli narsa — oddiy daqiqalar</h2>
+
+        <p class="card-text">
+          Hayotda katta voqealardan ko‘ra ko‘proq esda qoladigan narsalar bor:
+          o‘ylamay aytilgan hazil, kutilmagan suhbat yoki shunchaki bir-birimizni
+          tushunib sukut saqlagan paytlar.
+        </p>
+
+        <p class="card-text">
+          Sen bilan o‘tgan har bir oddiy kun men uchun alohida mazmunga ega.
+          Ba’zida o‘sha mayda lahzalarni eslab, o‘zim ham sezmay jilmayib qo‘yaman.
+        </p>
+
+        <p class="card-text">
+          Shu lahzalarning qadrini bilish — men uchun eng muhim saboqlardan biri.
+        </p>
+
+        <p class="card-from">Kamrondan</p>
+
+        <div class="page-nav">
+          <div class="sub-nav-row">
+            <button class="ghost-btn" id="backToPage1Btn" type="button">← OLDINGI</button>
+            <button class="primary-btn" id="toPage3Btn" type="button">KEYINGI SAHIFA →</button>
+          </div>
+          <button class="ghost-btn" id="backRoseFromPage2Btn" type="button">ATIRGULGA QAYTISH</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-bosqich (3-sahifa): Sokin va'da va samimiy yakun -->
+    <section class="modal-overlay" id="page3" aria-live="polite">
+      <div class="modal-card">
+        <div class="page-step">3 / 3</div>
+        <div class="card-divider"><span></span>♡<span></span></div>
+        <p class="card-tag">SOKIN VA’DA</p>
+        <h2 class="love-heading">Senga og‘irlik qilmaydigan munosabat</h2>
+
+        <p class="card-text">
+          Men senga qandaydir baland va’dalar berib, keyin uni unutadigan odam
+          bo‘lishni xohlamayman. Ko‘proq eshitishni, shoshilmasdan tushunishni
+          va ko‘nglingga og‘ir botadigan odatlardan uzoqroq yurishni o‘rganyapman.
+        </p>
+
+        <p class="card-text">
+          Agar hozir senga biroz vaqt yoki tinchlik kerak bo‘lsa, buni ham to‘g‘ri
+          qabul qilaman. Menga eng muhimi — sening xotirjamliging va hurmatimiz.
+        </p>
+
+        <p class="card-text">
+          Qayerda bo‘lsang ham, senga faqat yaxshilik, sog‘lik va sokinlik tilayman, Oydina.
+        </p>
+
+        <p class="card-from">Kamrondan</p>
+
+        <div class="page-nav">
+          <div class="sub-nav-row">
+            <button class="ghost-btn" id="backToPage2Btn" type="button">← OLDINGI</button>
+            <button class="primary-btn" id="backRoseFromPage3Btn" type="button">ATIRGULGA QAYTISH</button>
+          </div>
+          <button class="ghost-btn" id="replayFromPage3Btn" type="button">↺ BOSHIDAN KO‘RISH</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+<!-- <!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0611">
+  <title>Sen uchun — Oydina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="vignette"></div>
+
+    <!-- Papkaga music.mp3 nomi bilan tashlangan qo'shiq -->
+    <audio id="bgMusic" src="music.mp3" autoplay loop preload="auto"></audio>
+
+    <!-- Yuqori o'ng burchakda musiqa tugmasi -->
+    <button class="music-btn" id="musicBtn" type="button" aria-label="Musiqani yoqish yoki o'chirish">
+      <span>♪</span>
+      <span id="musicLabel">Musiqa: O‘chiq</span>
+    </button>
+
+    <!-- 1-bosqich: Konvert ostidagi boshqaruv -->
+    <div class="envelope-ui" id="envelopeUi">
+      <p class="sub-hint">YURAGIMDAN CHIQKAN SO‘ZLAR</p>
+      <button class="primary-btn" id="openBtn" type="button">KONVERTNI OCHISH</button>
+    </div>
+
+    <!-- 2-bosqich: Samimiy uzr otkritkasi -->
+    <section class="modal-overlay" id="cardModal" aria-live="polite">
+      <div class="modal-card">
+        <p class="card-tag">CHIN DILDAN UZR</p>
+        <h2 class="card-title">Kechir meni, Oydina</h2>
+        <div class="card-divider"><span></span>♡<span></span></div>
+
+        <p class="card-text">
+          Oydina, rostini aytsam, sening ko‘nglingni og‘ritib qo‘yganimdan beri o‘zimni
+          qo‘ygani joy topolmayapman. Ba’zida o‘ylamay aytgan gapim yoki qilgan ishim
+          seni qanchalik ranjitishini keyinroq, sen xafa bo‘lganingda chuqurroq his qilaman.
+        </p>
+
+        <p class="card-text">
+          Sen mening hayotimdagi eng chiroyli, eng mehrli va eng qadrli insonlardansan.
+          Sening birgina ovozing, kulging yoki menga ishonib qarashing ham men uchun
+          hammasidan ustun. Seni xafa qilib qo‘yish — men uchun eng og‘ir narsa.
+        </p>
+
+        <p class="card-text">
+          Agar meni kechirsang, bu safar shunchaki gap bilan emas, balki mehrim va
+          e’tiborim bilan xatomni yuvishga harakat qilaman. Menga yana bir bor sening
+          ko‘nglingni olishga imkon ber...
+        </p>
+
+        <p class="card-from">Kamrondan</p>
+
+        <button class="primary-btn" id="continueBtn" type="button">DAVOM ETTIRISH</button>
+      </div>
+    </section>
+
+    <!-- 4-bosqich: Atirgul ostidagi yozuvlar va tugmalar -->
+    <div class="final-ui" id="finalUi" aria-live="polite">
+      <div class="final-titles">
+        <p class="for-you-uz">Har bir nafasimda sen uchun</p>
+        <h1 class="final-name">Oydina</h1>
+        <p class="final-from">Kamrondan</p>
+      </div>
+
+      <div class="final-controls">
+        <button class="primary-btn heart-btn" id="nextPageBtn" type="button">
+          <span class="heart-beat">♡</span>
+          <span>KEYINGI SAHIFA</span>
+        </button>
+        <button class="ghost-btn" id="replayBtn" type="button">↺ BOSHIDAN KO‘RISH</button>
+      </div>
+    </div>
+
+    <!-- 5-bosqich: Keyingi sahifa (sevgi izhori) -->
+    <section class="modal-overlay" id="lovePage" aria-live="polite">
+      <div class="modal-card">
+        <div class="card-divider"><span></span>♡<span></span></div>
+        <p class="card-tag">SENDAN YASHIRMAYMAN</p>
+        <h2 class="love-heading">Seni qanchalik yaxshi ko‘rishimni...</h2>
+
+        <p class="card-text">
+          Seni sevish men uchun shunchaki balandparvoz so‘z emas — bu har kuni
+          ko‘nglimda o‘zi bilan birga olib yuradigan sokin va mustahkam tuyg‘u.
+        </p>
+
+        <p class="card-text">
+          Oddiy kunlarim ham sen borliging uchun mazmunliroq, tinchroq va yorug‘roq.
+          Yonimda bo‘lmasang ham, xayolimning bir chetida doim sen borsan.
+        </p>
+
+        <p class="card-text">
+          Sening xaraktering, samimiyating va o‘zingga xos nigohing meni har safar
+          qayta o‘ziga tortadi. Seni shunday borligingcha yaxshi ko‘raman, Oydina.
+        </p>
+
+        <p class="card-from">Kamrondan</p>
+
+        <div class="love-actions">
+          <button class="primary-btn" id="backRoseBtn" type="button">ATIRGULGA QAYTISH</button>
+          <button class="ghost-btn" id="replayFromLoveBtn" type="button">↺ BOSHIDAN KO‘RISH</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html> --> -->

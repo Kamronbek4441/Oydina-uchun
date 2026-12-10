@@ -1,0 +1,3047 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --rose-soft: #ffd0e7;
+  --rose-mid: #ff7ab8;
+  --champagne: #f5d5a7;
+  --peach: #ffe0ce;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a0510;
+  color: var(--peach);
+  font-family: "Manrope", sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #261230 0%, #13091c 55%, #07030c 100%);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(4, 2, 9, 0.72) 100%);
+}
+
+/* Musiqa tugmasi */
+.music-btn {
+  position: absolute;
+  z-index: 15;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 198, 226, 0.32);
+  background: rgba(24, 12, 32, 0.65);
+  color: var(--rose-soft);
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+}
+
+.music-btn:hover {
+  background: rgba(255, 122, 184, 0.18);
+  border-color: rgba(255, 210, 232, 0.65);
+}
+
+.music-btn.playing {
+  border-color: rgba(255, 150, 200, 0.75);
+  box-shadow: 0 0 18px rgba(255, 110, 178, 0.26);
+}
+
+/* Konvert ostidagi boshqaruv */
+.envelope-ui {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  bottom: clamp(34px, 10dvh, 95px);
+  width: 92%;
+  max-width: 340px;
+  transform: translate(-50%, 10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.envelope-ui.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.sub-hint {
+  margin: 0;
+  font-size: clamp(8.5px, 2.4vw, 10px);
+  letter-spacing: 2.2px;
+  color: rgba(255, 208, 230, 0.72);
+}
+
+/* Asosiy romantik tugmalar */
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(245, 213, 167, 0.62);
+  background: linear-gradient(135deg, rgba(82, 26, 72, 0.86), rgba(34, 14, 42, 0.92));
+  color: var(--peach);
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: clamp(10px, 2.7vw, 11px);
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 24px rgba(255, 115, 180, 0.26);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.primary-btn:hover {
+  transform: scale(1.04);
+  border-color: var(--rose-soft);
+  box-shadow: 0 6px 30px rgba(255, 122, 184, 0.45);
+}
+
+.primary-btn:active {
+  transform: scale(0.97);
+}
+
+.ghost-btn {
+  border: 1px solid rgba(255, 208, 230, 0.22);
+  background: rgba(24, 11, 32, 0.48);
+  color: rgba(255, 215, 235, 0.78);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: clamp(9px, 2.3vw, 10px);
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.ghost-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 208, 230, 0.55);
+  background: rgba(255, 122, 184, 0.14);
+}
+
+.heart-beat {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--rose-mid);
+  animation: beat 1.8s ease-in-out infinite;
+}
+
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.26); }
+}
+
+/* Atirgul ostidagi yozuv va pastdagi tugmalar */
+.final-ui {
+  position: absolute;
+  z-index: 9;
+  left: 0;
+  right: 0;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 14px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition: opacity 0.95s ease, transform 0.95s ease;
+}
+
+.final-ui.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.final-titles {
+  margin-bottom: 12px;
+}
+
+.for-you-uz {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(15px, 3.8vw, 21px);
+  letter-spacing: 0.6px;
+  color: rgba(255, 215, 235, 0.88);
+}
+
+.final-name {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(44px, 11vw, 82px);
+  line-height: 1.02;
+  color: var(--rose-soft);
+  text-shadow:
+    0 0 14px rgba(255, 115, 182, 0.78),
+    0 0 34px rgba(232, 67, 147, 0.42);
+}
+
+.final-from {
+  margin: 2px 0 0;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(12.5px, 3vw, 15px);
+  letter-spacing: 1px;
+  color: rgba(245, 213, 167, 0.78);
+}
+
+.final-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Modal oynalar (Uzr otkritkasi va 3 ta ketma-ket sahifa) */
+.modal-overlay {
+  position: absolute;
+  z-index: 12;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(8, 3, 14, 0.68);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: clamp(14px, 3.6vw, 24px) clamp(16px, 4.2vw, 24px);
+  border-radius: 22px;
+  background: linear-gradient(165deg, rgba(44, 18, 54, 0.96) 0%, rgba(18, 9, 28, 0.98) 100%);
+  border: 1px solid rgba(255, 194, 224, 0.36);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.75),
+    0 0 40px rgba(255, 105, 175, 0.2);
+  text-align: center;
+  transform: translateY(16px) scale(0.97);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-card::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.modal-overlay.open .modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.page-step {
+  font-size: 9.5px;
+  letter-spacing: 2px;
+  color: rgba(245, 213, 167, 0.65);
+  margin-bottom: 2px;
+}
+
+.card-tag {
+  margin: 0 0 3px;
+  font-size: clamp(8px, 2vw, 9px);
+  letter-spacing: 2.8px;
+  color: var(--champagne);
+}
+
+.card-title {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(30px, 7.5vw, 44px);
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--rose-soft);
+  text-shadow: 0 0 16px rgba(255, 115, 182, 0.48);
+}
+
+.love-heading {
+  margin: 2px 0 10px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(19px, 4.8vw, 25px);
+  line-height: 1.2;
+  color: var(--rose-soft);
+}
+
+.card-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 10px;
+  color: var(--rose-mid);
+  font-size: 13px;
+}
+
+.card-divider span {
+  width: 38px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 213, 167, 0.65));
+}
+
+.card-divider span:last-child {
+  transform: rotate(180deg);
+}
+
+.card-text {
+  margin: 0 0 9px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(14.2px, 3.6vw, 18px);
+  line-height: 1.38;
+  color: rgba(255, 232, 242, 0.92);
+}
+
+.card-from {
+  margin: 4px 0 12px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(12.5px, 3vw, 14.5px);
+  letter-spacing: 0.8px;
+  color: rgba(255, 198, 224, 0.74);
+}
+
+.page-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sub-nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (max-height: 600px) {
+  .final-titles {
+    margin-bottom: 6px;
+  }
+  .final-name {
+    font-size: clamp(36px, 9.5vw, 54px);
+  }
+  .primary-btn {
+    padding: 9px 18px;
+  }
+}
+
+/* *, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --rose-soft: #ffd0e7;
+  --rose-mid: #ff7ab8;
+  --champagne: #f5d5a7;
+  --peach: #ffe0ce;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a0510;
+  color: var(--peach);
+  font-family: "Manrope", sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #261230 0%, #13091c 55%, #07030c 100%);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(4, 2, 9, 0.72) 100%);
+}
+
+/* Musiqa tugmasi */
+.music-btn {
+  position: absolute;
+  z-index: 15;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 198, 226, 0.32);
+  background: rgba(24, 12, 32, 0.65);
+  color: var(--rose-soft);
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+}
+
+.music-btn:hover {
+  background: rgba(255, 122, 184, 0.18);
+  border-color: rgba(255, 210, 232, 0.65);
+}
+
+.music-btn.playing {
+  border-color: rgba(255, 150, 200, 0.75);
+  box-shadow: 0 0 18px rgba(255, 110, 178, 0.26);
+}
+
+/* Konvert ostidagi boshqaruv */
+.envelope-ui {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  bottom: clamp(34px, 10dvh, 95px);
+  width: 92%;
+  max-width: 340px;
+  transform: translate(-50%, 10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.envelope-ui.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.sub-hint {
+  margin: 0;
+  font-size: clamp(8.5px, 2.4vw, 10px);
+  letter-spacing: 2.2px;
+  color: rgba(255, 208, 230, 0.72);
+}
+
+/* Asosiy romantik tugmalar */
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(245, 213, 167, 0.62);
+  background: linear-gradient(135deg, rgba(82, 26, 72, 0.86), rgba(34, 14, 42, 0.92));
+  color: var(--peach);
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: clamp(10px, 2.7vw, 11px);
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 24px rgba(255, 115, 180, 0.26);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.primary-btn:hover {
+  transform: scale(1.04);
+  border-color: var(--rose-soft);
+  box-shadow: 0 6px 30px rgba(255, 122, 184, 0.45);
+}
+
+.primary-btn:active {
+  transform: scale(0.97);
+}
+
+.ghost-btn {
+  border: 1px solid rgba(255, 208, 230, 0.22);
+  background: rgba(24, 11, 32, 0.48);
+  color: rgba(255, 215, 235, 0.78);
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: clamp(9px, 2.4vw, 10px);
+  letter-spacing: 1.8px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.ghost-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 208, 230, 0.55);
+  background: rgba(255, 122, 184, 0.14);
+}
+
+.heart-beat {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--rose-mid);
+  animation: beat 1.8s ease-in-out infinite;
+}
+
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.26); }
+}
+
+/* Atirgul ostidagi yozuv va pastdagi tugmalar */
+.final-ui {
+  position: absolute;
+  z-index: 9;
+  left: 0;
+  right: 0;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 14px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition: opacity 0.95s ease, transform 0.95s ease;
+}
+
+.final-ui.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.final-titles {
+  margin-bottom: 12px;
+}
+
+.for-you-uz {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(15px, 3.8vw, 21px);
+  letter-spacing: 0.6px;
+  color: rgba(255, 215, 235, 0.88);
+}
+
+.final-name {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(44px, 11vw, 82px);
+  line-height: 1.02;
+  color: var(--rose-soft);
+  text-shadow:
+    0 0 14px rgba(255, 115, 182, 0.78),
+    0 0 34px rgba(232, 67, 147, 0.42);
+}
+
+.final-from {
+  margin: 2px 0 0;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(12.5px, 3vw, 15px);
+  letter-spacing: 1px;
+  color: rgba(245, 213, 167, 0.78);
+}
+
+.final-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Modal oynalar (Uzr otkritkasi va Keyingi sahifa) */
+.modal-overlay {
+  position: absolute;
+  z-index: 12;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(8, 3, 14, 0.68);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  scrollbar-width: none; /* Firefox scrollbarni yashirish */
+  -ms-overflow-style: none; /* IE/Edge scrollbarni yashirish */
+  padding: clamp(14px, 3.6vw, 24px) clamp(16px, 4.2vw, 24px);
+  border-radius: 22px;
+  background: linear-gradient(165deg, rgba(44, 18, 54, 0.96) 0%, rgba(18, 9, 28, 0.98) 100%);
+  border: 1px solid rgba(255, 194, 224, 0.36);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.75),
+    0 0 40px rgba(255, 105, 175, 0.2);
+  text-align: center;
+  transform: translateY(16px) scale(0.97);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Chrome / Safari / Opera / Android WebView scrollbarni butunlay yashirish */
+.modal-card::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.modal-overlay.open .modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.card-tag {
+  margin: 0 0 3px;
+  font-size: clamp(8px, 2vw, 9px);
+  letter-spacing: 2.8px;
+  color: var(--champagne);
+}
+
+.card-title {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(30px, 7.5vw, 44px);
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--rose-soft);
+  text-shadow: 0 0 16px rgba(255, 115, 182, 0.48);
+}
+
+.love-heading {
+  margin: 2px 0 10px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(19px, 4.8vw, 25px);
+  line-height: 1.2;
+  color: var(--rose-soft);
+}
+
+.card-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 10px;
+  color: var(--rose-mid);
+  font-size: 13px;
+}
+
+.card-divider span {
+  width: 38px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 213, 167, 0.65));
+}
+
+.card-divider span:last-child {
+  transform: rotate(180deg);
+}
+
+.card-text {
+  margin: 0 0 9px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(14.2px, 3.6vw, 18px);
+  line-height: 1.38;
+  color: rgba(255, 232, 242, 0.92);
+}
+
+.card-from {
+  margin: 4px 0 12px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(12.5px, 3vw, 14.5px);
+  letter-spacing: 0.8px;
+  color: rgba(255, 198, 224, 0.74);
+}
+
+.love-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (max-height: 600px) {
+  .final-titles {
+    margin-bottom: 6px;
+  }
+  .final-name {
+    font-size: clamp(36px, 9.5vw, 54px);
+  }
+  .primary-btn {
+    padding: 9px 18px;
+  }
+}
+
+/* 
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --rose-soft: #ffd0e7;
+  --rose-mid: #ff7ab8;
+  --champagne: #f5d5a7;
+  --peach: #ffe0ce;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a0510;
+  color: var(--peach);
+  font-family: "Manrope", sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #261230 0%, #13091c 55%, #07030c 100%);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(4, 2, 9, 0.72) 100%);
+}
+
+/* Musiqa tugmasi */
+.music-btn {
+  position: absolute;
+  z-index: 15;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 198, 226, 0.32);
+  background: rgba(24, 12, 32, 0.65);
+  color: var(--rose-soft);
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+}
+
+.music-btn:hover {
+  background: rgba(255, 122, 184, 0.18);
+  border-color: rgba(255, 210, 232, 0.65);
+}
+
+.music-btn.playing {
+  border-color: rgba(255, 150, 200, 0.75);
+  box-shadow: 0 0 18px rgba(255, 110, 178, 0.26);
+}
+
+/* Konvert ostidagi boshqaruv */
+.envelope-ui {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  bottom: clamp(34px, 10dvh, 95px);
+  width: 92%;
+  max-width: 340px;
+  transform: translate(-50%, 10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.envelope-ui.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.sub-hint {
+  margin: 0;
+  font-size: clamp(8.5px, 2.4vw, 10px);
+  letter-spacing: 2.2px;
+  color: rgba(255, 208, 230, 0.72);
+}
+
+/* Asosiy romantik tugmalar */
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(245, 213, 167, 0.62);
+  background: linear-gradient(135deg, rgba(82, 26, 72, 0.86), rgba(34, 14, 42, 0.92));
+  color: var(--peach);
+  padding: 11px 24px;
+  border-radius: 999px;
+  font-size: clamp(10px, 2.7vw, 11px);
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 24px rgba(255, 115, 180, 0.26);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.primary-btn:hover {
+  transform: scale(1.04);
+  border-color: var(--rose-soft);
+  box-shadow: 0 6px 30px rgba(255, 122, 184, 0.45);
+}
+
+.primary-btn:active {
+  transform: scale(0.97);
+}
+
+.ghost-btn {
+  border: 1px solid rgba(255, 208, 230, 0.22);
+  background: rgba(24, 11, 32, 0.48);
+  color: rgba(255, 215, 235, 0.78);
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: clamp(9px, 2.4vw, 10px);
+  letter-spacing: 1.8px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.ghost-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 208, 230, 0.55);
+  background: rgba(255, 122, 184, 0.14);
+}
+
+.heart-beat {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--rose-mid);
+  animation: beat 1.8s ease-in-out infinite;
+}
+
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.26); }
+}
+
+/* Atirgul ostidagi yozuv va pastdagi tugmalar — har qanday ekranda 100% ko'rinadi */
+.final-ui {
+  position: absolute;
+  z-index: 9;
+  left: 0;
+  right: 0;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 14px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition: opacity 0.95s ease, transform 0.95s ease;
+}
+
+.final-ui.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.final-titles {
+  margin-bottom: 12px;
+}
+
+.for-you-uz {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(15px, 3.8vw, 21px);
+  letter-spacing: 0.6px;
+  color: rgba(255, 215, 235, 0.88);
+}
+
+.final-name {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(44px, 11vw, 82px);
+  line-height: 1.02;
+  color: var(--rose-soft);
+  text-shadow:
+    0 0 14px rgba(255, 115, 182, 0.78),
+    0 0 34px rgba(232, 67, 147, 0.42);
+}
+
+.final-from {
+  margin: 2px 0 0;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(12.5px, 3vw, 15px);
+  letter-spacing: 1px;
+  color: rgba(245, 213, 167, 0.78);
+}
+
+.final-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Modal oynalar (Uzr otkritkasi va Keyingi sahifa) */
+.modal-overlay {
+  position: absolute;
+  z-index: 12;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(8, 3, 14, 0.68);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  padding: clamp(18px, 4.5vw, 28px) clamp(16px, 4.5vw, 26px);
+  border-radius: 22px;
+  background: linear-gradient(165deg, rgba(44, 18, 54, 0.96) 0%, rgba(18, 9, 28, 0.98) 100%);
+  border: 1px solid rgba(255, 194, 224, 0.36);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.75),
+    0 0 40px rgba(255, 105, 175, 0.2);
+  text-align: center;
+  transform: translateY(16px) scale(0.97);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-overlay.open .modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.card-tag {
+  margin: 0 0 4px;
+  font-size: clamp(8px, 2.2vw, 9px);
+  letter-spacing: 2.8px;
+  color: var(--champagne);
+}
+
+.card-title {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(32px, 8.5vw, 48px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--rose-soft);
+  text-shadow: 0 0 16px rgba(255, 115, 182, 0.48);
+}
+
+.love-heading {
+  margin: 2px 0 14px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(21px, 5.4vw, 27px);
+  line-height: 1.25;
+  color: var(--rose-soft);
+}
+
+.card-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 12px;
+  color: var(--rose-mid);
+  font-size: 13px;
+}
+
+.card-divider span {
+  width: 38px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 213, 167, 0.65));
+}
+
+.card-divider span:last-child {
+  transform: rotate(180deg);
+}
+
+.card-text {
+  margin: 0 0 11px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(15px, 4vw, 19.5px);
+  line-height: 1.48;
+  color: rgba(255, 232, 242, 0.92);
+}
+
+.card-from {
+  margin: 6px 0 16px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(13px, 3.2vw, 15px);
+  letter-spacing: 0.8px;
+  color: rgba(255, 198, 224, 0.74);
+}
+
+.love-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+@media (max-height: 600px) {
+  .final-titles {
+    margin-bottom: 6px;
+  }
+  .final-name {
+    font-size: clamp(36px, 9.5vw, 54px);
+  }
+  .primary-btn {
+    padding: 9px 18px;
+  }
+}
+
+/* *, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --rose-soft: #ffd0e7;
+  --rose-mid: #ff7ab8;
+  --rose-deep: #e84393;
+  --champagne: #f5d5a7;
+  --peach: #ffe0ce;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a0510;
+  color: var(--peach);
+  font-family: "Manrope", sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 44%, #261230 0%, #13091c 54%, #07030c 100%);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(4, 2, 9, 0.72) 100%);
+}
+
+/* Musiqa tugmasi */
+.music-btn {
+  position: absolute;
+  z-index: 10;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 198, 226, 0.28);
+  background: rgba(24, 12, 32, 0.58);
+  color: var(--rose-soft);
+  font-size: 10px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+}
+
+.music-btn:hover {
+  background: rgba(255, 122, 184, 0.16);
+  border-color: rgba(255, 210, 232, 0.6);
+}
+
+.music-btn:active {
+  transform: scale(0.96);
+}
+
+.music-btn.playing {
+  border-color: rgba(255, 150, 200, 0.65);
+  box-shadow: 0 0 18px rgba(255, 110, 178, 0.22);
+}
+
+/* Konvert ostidagi boshqaruv */
+.envelope-ui {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 68%;
+  width: 92%;
+  max-width: 340px;
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+
+.envelope-ui.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.envelope-ui.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+}
+
+.sub-hint {
+  margin: 0;
+  font-size: clamp(8.5px, 2.4vw, 10px);
+  letter-spacing: 2.2px;
+  color: rgba(255, 208, 230, 0.68);
+  text-transform: uppercase;
+}
+
+/* Umumiy romantik tugmalar */
+.open-btn,
+.continue-btn,
+.heart-trigger,
+.back-rose-btn {
+  border: 1px solid rgba(245, 213, 167, 0.55);
+  background: linear-gradient(135deg, rgba(66, 24, 60, 0.76), rgba(30, 13, 36, 0.84));
+  color: var(--peach);
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: clamp(9.5px, 2.6vw, 10.5px);
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 24px rgba(255, 115, 180, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.open-btn:hover,
+.continue-btn:hover,
+.heart-trigger:hover,
+.back-rose-btn:hover {
+  transform: scale(1.04);
+  border-color: var(--rose-soft);
+  background: linear-gradient(135deg, rgba(115, 34, 92, 0.85), rgba(52, 17, 54, 0.9));
+  box-shadow: 0 0 30px rgba(255, 122, 184, 0.4);
+}
+
+.open-btn:active,
+.continue-btn:active,
+.heart-trigger:active,
+.back-rose-btn:active {
+  transform: scale(0.98);
+}
+
+/* 1-sahifa (uzr otkritkasi) va Keyingi sahifa (sevgi izhori) */
+.card-modal,
+.love-page {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow-y: auto;
+  background: rgba(8, 3, 14, 0.66);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+}
+
+.card-modal.open,
+.love-page.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.card-inner,
+.love-page-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  padding: clamp(18px, 4.5vw, 30px) clamp(16px, 4.5vw, 26px);
+  border-radius: 22px;
+  background: linear-gradient(165deg, rgba(44, 18, 54, 0.95) 0%, rgba(18, 9, 28, 0.98) 100%);
+  border: 1px solid rgba(255, 194, 224, 0.34);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.72),
+    0 0 40px rgba(255, 105, 175, 0.18);
+  text-align: center;
+  transform: translateY(18px) scale(0.97);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 175, 215, 0.3) transparent;
+}
+
+.card-modal.open .card-inner,
+.love-page.open .love-page-card {
+  transform: translateY(0) scale(1);
+}
+
+.card-tag,
+.love-kicker {
+  margin: 0 0 4px;
+  font-size: clamp(8px, 2.2vw, 9px);
+  letter-spacing: 2.8px;
+  color: var(--champagne);
+}
+
+.card-title {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(32px, 8.5vw, 48px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--rose-soft);
+  text-shadow: 0 0 16px rgba(255, 115, 182, 0.48);
+}
+
+.love-heading {
+  margin: 2px 0 14px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(21px, 5.4vw, 27px);
+  line-height: 1.25;
+  color: var(--rose-soft);
+}
+
+.card-divider,
+.love-top-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 12px;
+  color: var(--rose-mid);
+  font-size: 13px;
+}
+
+.card-divider span,
+.love-top-ornament span {
+  width: 38px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 213, 167, 0.65));
+}
+
+.card-divider span:last-child,
+.love-top-ornament span:last-child {
+  transform: rotate(180deg);
+}
+
+.card-text,
+.love-line {
+  margin: 0 0 11px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(15px, 4vw, 19.5px);
+  line-height: 1.48;
+  color: rgba(255, 232, 242, 0.92);
+}
+
+.card-from {
+  margin: 6px 0 16px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(13px, 3.2vw, 15px);
+  letter-spacing: 0.8px;
+  color: rgba(255, 198, 224, 0.72);
+}
+
+/* Yakuniy atirgul sahnasi va ostidagi "YURAKCHANI BOS" tugmasi */
+.final-ui {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 57%;
+  width: 92%;
+  max-width: 500px;
+  transform: translate(-50%, 14px);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.15s ease, transform 1.15s ease;
+}
+
+.final-ui.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.for-you-uz {
+  margin: 0 0 2px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(15px, 4.1vw, 22px);
+  letter-spacing: 0.6px;
+  color: rgba(255, 215, 235, 0.88);
+}
+
+.final-name {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(44px, 13vw, 86px);
+  line-height: 1.02;
+  color: var(--rose-soft);
+  text-shadow:
+    0 0 14px rgba(255, 115, 182, 0.75),
+    0 0 34px rgba(232, 67, 147, 0.42);
+}
+
+.final-from {
+  margin: 2px 0 14px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(12.5px, 3.2vw, 15px);
+  letter-spacing: 1px;
+  color: rgba(245, 213, 167, 0.75);
+}
+
+.final-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.heart-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+}
+
+.heart-glyph {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--rose-mid);
+  animation: gentleBeat 2s ease-in-out infinite;
+}
+
+@keyframes gentleBeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+
+.replay-btn,
+.replay-sub-btn {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 215, 235, 0.5);
+  font-size: clamp(8.5px, 2.2vw, 9.5px);
+  letter-spacing: 2.3px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.replay-btn:hover,
+.replay-sub-btn:hover {
+  color: #ffffff;
+}
+
+.love-page-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Juda kichik yoki past bo'yli telefon ekranlari uchun moslashuv */
+@media (max-height: 620px) {
+  .envelope-ui {
+    top: 71%;
+    gap: 6px;
+  }
+  .final-ui {
+    top: 54%;
+  }
+  .final-name {
+    font-size: clamp(38px, 10.5vw, 58px);
+  }
+  .final-from {
+    margin-bottom: 8px;
+  }
+  .heart-trigger {
+    padding: 8px 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .music-btn {
+    padding: 5px 9px;
+    font-size: 9px;
+  }
+  .card-inner,
+  .love-page-card {
+    border-radius: 18px;
+    padding: 16px 14px;
+  }
+  .card-text,
+  .love-line {
+    line-height: 1.4;
+    margin-bottom: 9px;
+  }
+}
+
+/* *, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --rose-soft: #ffc9e3;
+  --rose-mid: #ff7ab8;
+  --rose-deep: #e84393;
+  --champagne: #f5d5a7;
+  --peach: #ffdcc8;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0611;
+  color: var(--peach);
+  font-family: "Manrope", sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #2a1432 0%, #150b1e 52%, #08040d 100%);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 38%, rgba(5, 2, 10, 0.72) 100%);
+}
+
+/* Musiqa tugmasi */
+.music-btn {
+  position: absolute;
+  z-index: 10;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 198, 226, 0.28);
+  background: rgba(24, 12, 32, 0.55);
+  color: var(--rose-soft);
+  font-size: 10px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+}
+
+.music-btn:hover {
+  background: rgba(255, 122, 184, 0.16);
+  border-color: rgba(255, 210, 232, 0.6);
+}
+
+.music-btn:active {
+  transform: scale(0.96);
+}
+
+.music-btn.playing {
+  border-color: rgba(255, 150, 200, 0.65);
+  box-shadow: 0 0 18px rgba(255, 110, 178, 0.22);
+}
+
+/* Konvert ostidagi boshqaruv */
+.envelope-ui {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 68%;
+  width: 92%;
+  max-width: 340px;
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+
+.envelope-ui.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.envelope-ui.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+}
+
+.sub-hint {
+  margin: 0;
+  font-size: clamp(8.5px, 2.4vw, 10px);
+  letter-spacing: 2.2px;
+  color: rgba(255, 208, 230, 0.68);
+  text-transform: uppercase;
+}
+
+.open-btn,
+.continue-btn,
+.close-love-btn {
+  border: 1px solid rgba(245, 213, 167, 0.55);
+  background: linear-gradient(135deg, rgba(64, 24, 58, 0.72), rgba(32, 14, 38, 0.8));
+  color: var(--peach);
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: clamp(9.5px, 2.6vw, 10.5px);
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 24px rgba(255, 115, 180, 0.2);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.open-btn:hover,
+.continue-btn:hover,
+.close-love-btn:hover {
+  transform: scale(1.04);
+  border-color: var(--rose-soft);
+  background: linear-gradient(135deg, rgba(110, 34, 88, 0.82), rgba(54, 18, 56, 0.88));
+  box-shadow: 0 0 30px rgba(255, 122, 184, 0.38);
+}
+
+.open-btn:active,
+.continue-btn:active,
+.close-love-btn:active {
+  transform: scale(0.98);
+}
+
+/* Romantik uzr otkritkasi */
+.card-modal,
+.love-note-modal {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow-y: auto;
+  background: rgba(9, 4, 15, 0.58);
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.card-modal.open,
+.love-note-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.card-inner,
+.love-note-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  padding: clamp(18px, 4.5vw, 30px) clamp(16px, 4.5vw, 26px);
+  border-radius: 22px;
+  background: linear-gradient(165deg, rgba(46, 20, 56, 0.94) 0%, rgba(20, 10, 30, 0.97) 100%);
+  border: 1px solid rgba(255, 194, 224, 0.34);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.7),
+    0 0 40px rgba(255, 105, 175, 0.18);
+  text-align: center;
+  transform: translateY(18px) scale(0.97);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 175, 215, 0.3) transparent;
+}
+
+.card-modal.open .card-inner,
+.love-note-modal.open .love-note-card {
+  transform: translateY(0) scale(1);
+}
+
+.card-tag,
+.love-kicker {
+  margin: 0 0 4px;
+  font-size: clamp(8px, 2.2vw, 9px);
+  letter-spacing: 2.8px;
+  color: var(--champagne);
+}
+
+.card-title {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(32px, 8.5vw, 48px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--rose-soft);
+  text-shadow: 0 0 16px rgba(255, 115, 182, 0.48);
+}
+
+.love-badge {
+  font-size: 20px;
+  color: var(--rose-mid);
+  margin-bottom: 4px;
+}
+
+.love-heading {
+  margin: 0 0 12px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(20px, 5vw, 26px);
+  line-height: 1.25;
+  color: var(--rose-soft);
+}
+
+.card-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 12px;
+  color: var(--rose-mid);
+  font-size: 13px;
+}
+
+.card-divider span {
+  width: 38px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 213, 167, 0.65));
+}
+
+.card-divider span:last-child {
+  transform: rotate(180deg);
+}
+
+.card-text,
+.love-line {
+  margin: 0 0 11px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(15px, 4vw, 19.5px);
+  line-height: 1.48;
+  color: rgba(255, 232, 242, 0.92);
+}
+
+.card-from {
+  margin: 6px 0 16px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(13px, 3.2vw, 15px);
+  letter-spacing: 0.8px;
+  color: rgba(255, 198, 224, 0.72);
+}
+
+/* Atirgul sahnasidagi yurakcha tugmasi */
+.heart-trigger {
+  position: absolute;
+  z-index: 6;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 165, 210, 0.42);
+  background: rgba(42, 16, 48, 0.62);
+  color: var(--rose-soft);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 20px rgba(255, 110, 178, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition: opacity 0.7s ease, transform 0.7s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.heart-trigger.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.heart-trigger:hover {
+  background: rgba(255, 110, 178, 0.2);
+  border-color: var(--rose-soft);
+  transform: translateY(-1px) scale(1.03);
+}
+
+.heart-glyph {
+  font-size: 14px;
+  line-height: 1;
+  color: var(--rose-mid);
+  animation: gentleBeat 2.2s ease-in-out infinite;
+}
+
+.heart-caption {
+  font-size: clamp(8.5px, 2.2vw, 9.5px);
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+@keyframes gentleBeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.22); }
+}
+
+/* Yakuniy "Har bir nafasimda sen uchun / Oydina / Kamrondan" */
+.final-ui {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 63%;
+  width: 92%;
+  max-width: 500px;
+  transform: translate(-50%, 14px);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.15s ease, transform 1.15s ease;
+}
+
+.final-ui.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.for-you-uz {
+  margin: 0 0 2px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(15px, 4.2vw, 22px);
+  letter-spacing: 0.6px;
+  color: rgba(255, 215, 235, 0.86);
+}
+
+.final-name {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(46px, 14vw, 92px);
+  line-height: 1.04;
+  color: var(--rose-soft);
+  text-shadow:
+    0 0 14px rgba(255, 115, 182, 0.78),
+    0 0 36px rgba(232, 67, 147, 0.45);
+}
+
+.final-from {
+  margin: 2px 0 0;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(12.5px, 3.2vw, 15px);
+  letter-spacing: 1px;
+  color: rgba(245, 213, 167, 0.72);
+}
+
+/* Qayta ko'rish tugmasi */
+.replay-btn {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  border: 0;
+  background: transparent;
+  color: rgba(255, 215, 235, 0.52);
+  font-size: clamp(8.5px, 2.3vw, 9.5px);
+  letter-spacing: 2.5px;
+  padding: 6px 14px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease, color 0.3s ease;
+}
+
+.replay-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.replay-btn:hover {
+  color: #ffffff;
+}
+
+@media (max-height: 600px) {
+  .envelope-ui {
+    top: 72%;
+    gap: 6px;
+  }
+  .final-ui {
+    top: 60%;
+  }
+  .final-name {
+    font-size: clamp(40px, 11vw, 64px);
+  }
+}
+
+@media (max-width: 360px) {
+  .music-btn,
+  .heart-trigger {
+    padding: 5px 9px;
+    font-size: 8.5px;
+  }
+  .card-inner,
+  .love-note-card {
+    border-radius: 18px;
+    padding: 16px 14px;
+  }
+  .card-text,
+  .love-line {
+    line-height: 1.4;
+    margin-bottom: 9px;
+  }
+}
+
+/* *, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --rose-soft: #ffc9e3;
+  --rose-mid: #ff7ab8;
+  --rose-deep: #e84393;
+  --champagne: #f5d5a7;
+  --peach: #ffdcc8;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0611;
+  color: var(--peach);
+  font-family: "Manrope", sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #2a1432 0%, #150b1e 52%, #08040d 100%);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 38%, rgba(5, 2, 10, 0.72) 100%);
+}
+
+/* Musiqa tugmasi */
+.music-btn {
+  position: absolute;
+  z-index: 10;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 198, 226, 0.28);
+  background: rgba(24, 12, 32, 0.55);
+  color: var(--rose-soft);
+  font-size: 10px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+}
+
+.music-btn:hover {
+  background: rgba(255, 122, 184, 0.16);
+  border-color: rgba(255, 210, 232, 0.6);
+}
+
+.music-btn:active {
+  transform: scale(0.96);
+}
+
+.music-btn.playing {
+  border-color: rgba(255, 150, 200, 0.65);
+  box-shadow: 0 0 18px rgba(255, 110, 178, 0.22);
+}
+
+/* Konvert ostidagi boshqaruv */
+.envelope-ui {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 68%;
+  width: 92%;
+  max-width: 340px;
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+
+.envelope-ui.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.envelope-ui.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+}
+
+.sub-hint {
+  margin: 0;
+  font-size: clamp(8.5px, 2.4vw, 10px);
+  letter-spacing: 2.2px;
+  color: rgba(255, 208, 230, 0.68);
+  text-transform: uppercase;
+}
+
+.open-btn,
+.continue-btn {
+  border: 1px solid rgba(245, 213, 167, 0.55);
+  background: linear-gradient(135deg, rgba(64, 24, 58, 0.72), rgba(32, 14, 38, 0.8));
+  color: var(--peach);
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: clamp(9.5px, 2.6vw, 10.5px);
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 24px rgba(255, 115, 180, 0.2);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.open-btn:hover,
+.continue-btn:hover {
+  transform: scale(1.04);
+  border-color: var(--rose-soft);
+  background: linear-gradient(135deg, rgba(110, 34, 88, 0.82), rgba(54, 18, 56, 0.88));
+  box-shadow: 0 0 30px rgba(255, 122, 184, 0.38);
+}
+
+.open-btn:active,
+.continue-btn:active {
+  transform: scale(0.98);
+}
+
+/* Romantik uzr otkritkasi */
+.card-modal {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow-y: auto;
+  background: rgba(9, 4, 15, 0.58);
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+}
+
+.card-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.card-inner {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  padding: clamp(18px, 4.5vw, 30px) clamp(16px, 4.5vw, 26px);
+  border-radius: 22px;
+  background: linear-gradient(165deg, rgba(46, 20, 56, 0.94) 0%, rgba(20, 10, 30, 0.97) 100%);
+  border: 1px solid rgba(255, 194, 224, 0.34);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.7),
+    0 0 40px rgba(255, 105, 175, 0.18);
+  text-align: center;
+  transform: translateY(18px) scale(0.97);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 175, 215, 0.3) transparent;
+}
+
+.card-modal.open .card-inner {
+  transform: translateY(0) scale(1);
+}
+
+.card-tag {
+  margin: 0 0 4px;
+  font-size: clamp(8px, 2.2vw, 9px);
+  letter-spacing: 2.8px;
+  color: var(--champagne);
+}
+
+.card-title {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(32px, 8.5vw, 48px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--rose-soft);
+  text-shadow: 0 0 16px rgba(255, 115, 182, 0.48);
+}
+
+.card-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 12px;
+  color: var(--rose-mid);
+  font-size: 13px;
+}
+
+.card-divider span {
+  width: 38px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 213, 167, 0.65));
+}
+
+.card-divider span:last-child {
+  transform: rotate(180deg);
+}
+
+.card-text {
+  margin: 0 0 11px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(15px, 4vw, 19.5px);
+  line-height: 1.46;
+  color: rgba(255, 232, 242, 0.92);
+}
+
+.card-from {
+  margin: 6px 0 16px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(13px, 3.2vw, 15px);
+  letter-spacing: 0.8px;
+  color: rgba(255, 198, 224, 0.72);
+}
+
+/* Yakuniy "Har bir nafasimda sen uchun / Oydina / Kamrondan" */
+.final-ui {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 63%;
+  width: 92%;
+  max-width: 500px;
+  transform: translate(-50%, 14px);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.15s ease, transform 1.15s ease;
+}
+
+.final-ui.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.for-you-uz {
+  margin: 0 0 2px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(15px, 4.2vw, 22px);
+  letter-spacing: 0.6px;
+  color: rgba(255, 215, 235, 0.86);
+}
+
+.final-name {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(46px, 14vw, 92px);
+  line-height: 1.04;
+  color: var(--rose-soft);
+  text-shadow:
+    0 0 14px rgba(255, 115, 182, 0.78),
+    0 0 36px rgba(232, 67, 147, 0.45);
+}
+
+.final-from {
+  margin: 2px 0 0;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(12.5px, 3.2vw, 15px);
+  letter-spacing: 1px;
+  color: rgba(245, 213, 167, 0.72);
+}
+
+/* Qayta ko'rish tugmasi */
+.replay-btn {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  border: 0;
+  background: transparent;
+  color: rgba(255, 215, 235, 0.52);
+  font-size: clamp(8.5px, 2.3vw, 9.5px);
+  letter-spacing: 2.5px;
+  padding: 6px 14px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease, color 0.3s ease;
+}
+
+.replay-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.replay-btn:hover {
+  color: #ffffff;
+}
+
+/* Juda kichik ekranlar (masalan 320px - 375px kenglik yoki past balandlik) */
+@media (max-height: 600px) {
+  .envelope-ui {
+    top: 72%;
+    gap: 6px;
+  }
+  .final-ui {
+    top: 60%;
+  }
+  .final-name {
+    font-size: clamp(40px, 11vw, 64px);
+  }
+}
+
+@media (max-width: 360px) {
+  .music-btn {
+    padding: 5px 9px;
+    font-size: 9px;
+  }
+  .card-inner {
+    border-radius: 18px;
+    padding: 16px 14px;
+  }
+  .card-text {
+    line-height: 1.4;
+    margin-bottom: 9px;
+  }
+}
+
+/* *, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #08060e;
+  color: #fff;
+  font-family: "Manrope", sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 48%, #1d1226 0%, #0e0914 55%, #06040a 100%);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(3, 2, 7, 0.72) 100%);
+}
+
+/* Konvert ostidagi tugma */
+.envelope-ui {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 67%;
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.envelope-ui.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.envelope-ui.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+}
+
+.sub-hint {
+  margin: 0;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: rgba(245, 215, 228, 0.55);
+  text-transform: uppercase;
+}
+
+.open-btn,
+.continue-btn {
+  border: 1px solid rgba(235, 196, 134, 0.6);
+  background: rgba(24, 15, 30, 0.65);
+  color: #f7dfc2;
+  padding: 11px 26px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 22px rgba(235, 190, 125, 0.14);
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.open-btn:hover,
+.continue-btn:hover {
+  transform: scale(1.04);
+  background: rgba(255, 110, 175, 0.18);
+  border-color: rgba(255, 210, 232, 0.9);
+  box-shadow: 0 0 28px rgba(255, 110, 175, 0.32);
+}
+
+.open-btn:active,
+.continue-btn:active {
+  transform: scale(0.98);
+}
+
+/* Romantik otkritka oynasi */
+.card-modal {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(6, 4, 11, 0.52);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+}
+
+.card-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.card-inner {
+  width: min(92vw, 430px);
+  padding: 30px 26px 26px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(35, 18, 44, 0.92) 0%, rgba(18, 10, 26, 0.95) 100%);
+  border: 1px solid rgba(242, 195, 145, 0.38);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.65),
+    0 0 36px rgba(255, 95, 168, 0.16);
+  text-align: center;
+  transform: translateY(18px) scale(0.97);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-modal.open .card-inner {
+  transform: translateY(0) scale(1);
+}
+
+.card-tag {
+  margin: 0 0 6px;
+  font-size: 9px;
+  letter-spacing: 3.2px;
+  color: #e8be8c;
+}
+
+.card-title {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(38px, 6vw, 48px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: #ffd5ea;
+  text-shadow: 0 0 14px rgba(255, 110, 180, 0.45);
+}
+
+.card-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 14px;
+  color: #f4b5d7;
+  font-size: 14px;
+}
+
+.card-divider span {
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(235, 196, 134, 0.7));
+}
+
+.card-divider span:last-child {
+  transform: rotate(180deg);
+}
+
+.card-text {
+  margin: 0 0 12px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(17px, 2.3vw, 20px);
+  line-height: 1.48;
+  color: rgba(255, 238, 246, 0.9);
+}
+
+.card-sign {
+  margin: 6px 0 18px;
+  font-family: "Great Vibes", cursive;
+  font-size: 26px;
+  color: #f3c6db;
+}
+
+/* Atirgul ostidagi "Sen uchun / Oydina" yozuvi */
+.final-ui {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 63%;
+  transform: translate(-50%, 14px);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.1s ease, transform 1.1s ease;
+}
+
+.final-ui.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.for-you-uz {
+  margin: 0 0 2px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(18px, 2.2vw, 24px);
+  letter-spacing: 1px;
+  color: rgba(255, 226, 239, 0.82);
+}
+
+.final-name {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(58px, 8.5vw, 94px);
+  line-height: 1.05;
+  color: #ffd6ea;
+  text-shadow:
+    0 0 14px rgba(255, 105, 180, 0.75),
+    0 0 36px rgba(255, 45, 145, 0.45);
+}
+
+/* Pastdagi QAYTADAN tugmasi */
+.replay-btn {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  border: 0;
+  background: transparent;
+  color: rgba(255, 225, 240, 0.48);
+  font-size: 9px;
+  letter-spacing: 3px;
+  padding: 8px 16px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease, color 0.3s ease;
+}
+
+.replay-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.replay-btn:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 600px) {
+  .envelope-ui {
+    top: 65%;
+  }
+  .final-ui {
+    top: 62%;
+  }
+  .card-inner {
+    padding: 24px 20px 22px;
+  }
+}
+
+/* 
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #08060e;
+  color: #fff;
+  font-family: "Manrope", sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 48%, #1d1226 0%, #0e0914 55%, #06040a 100%);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(3, 2, 7, 0.72) 100%);
+}
+
+/* Konvert ostidagi tugma */
+.envelope-ui {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 67%;
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.envelope-ui.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+}
+
+.sub-hint {
+  margin: 0;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: rgba(245, 215, 228, 0.55);
+  text-transform: uppercase;
+}
+
+.open-btn {
+  border: 1px solid rgba(235, 196, 134, 0.55);
+  background: rgba(24, 15, 30, 0.55);
+  color: #f7dfc2;
+  padding: 11px 26px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.6px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 22px rgba(235, 190, 125, 0.14);
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.open-btn:hover {
+  transform: scale(1.04);
+  background: rgba(235, 196, 134, 0.16);
+  border-color: rgba(255, 224, 173, 0.9);
+  box-shadow: 0 0 28px rgba(255, 110, 175, 0.3);
+}
+
+.open-btn:active {
+  transform: scale(0.98);
+}
+
+/* Atirgul ostidagi "Sen uchun / Oydina" yozuvi */
+.final-ui {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 63%;
+  transform: translate(-50%, 14px);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.1s ease, transform 1.1s ease;
+}
+
+.final-ui.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.for-you-uz {
+  margin: 0 0 2px;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: clamp(18px, 2.2vw, 24px);
+  letter-spacing: 1px;
+  color: rgba(255, 226, 239, 0.82);
+}
+
+.final-name {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(58px, 8.5vw, 94px);
+  line-height: 1.05;
+  color: #ffd6ea;
+  text-shadow:
+    0 0 14px rgba(255, 105, 180, 0.75),
+    0 0 36px rgba(255, 45, 145, 0.45);
+}
+
+/* Pastdagi QAYTADAN tugmasi */
+.replay-btn {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  border: 0;
+  background: transparent;
+  color: rgba(255, 225, 240, 0.48);
+  font-size: 9px;
+  letter-spacing: 3px;
+  padding: 8px 16px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease, color 0.3s ease;
+}
+
+.replay-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.replay-btn:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 600px) {
+  .envelope-ui {
+    top: 65%;
+  }
+  .final-ui {
+    top: 62%;
+  }
+  .open-btn {
+    padding: 10px 22px;
+    font-size: 9px;
+  }
+}
+
+/* *, *::before, *::after { box-sizing: border-box; }
+:root {
+  --pink: #ff9bcf;
+  --rose: #ff4da6;
+  --gold: #e9c98b;
+  --cream: #ffe9d7;
+}
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #090611;
+  color: #fff;
+}
+body { font-family: "Manrope", sans-serif; }
+button { font: inherit; }
+
+.experience {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 48%, #28142f 0%, #140d20 42%, #080711 100%);
+}
+
+#universe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  transform: translateZ(0);
+}
+
+.vignette, .grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+.vignette {
+  z-index: 2;
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(4, 3, 10, .64) 100%);
+}
+.grain {
+  z-index: 3;
+  opacity: .06;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+}
+
+.topbar {
+  position: absolute;
+  z-index: 5;
+  top: 26px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  color: rgba(255, 225, 240, .56);
+}
+.eyebrow { font-size: 9px; letter-spacing: 3px; font-weight: 500; }
+.top-heart { font-family: Georgia, serif; color: #f4b5d7; font-size: 18px; }
+
+.intro {
+  position: absolute;
+  z-index: 4;
+  top: 12%;
+  left: 50%;
+  width: min(90%, 650px);
+  transform: translateX(-50%);
+  text-align: center;
+  transition: opacity .8s ease, transform .8s ease;
+  will-change: opacity, transform;
+}
+.kicker, .reveal-kicker { font-size: 9px; letter-spacing: 4px; color: #d9a9c7; }
+.intro h1 {
+  margin: 15px 0 12px;
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 300;
+  font-size: clamp(32px, 5vw, 55px);
+  line-height: .98;
+  color: #f9e8ef;
+  letter-spacing: .3px;
+}
+.intro h1 em {
+  font-family: "Great Vibes", cursive;
+  font-size: 1.2em;
+  font-weight: 400;
+  color: #f5b8d6;
+}
+.hint { font-size: 11px; letter-spacing: 1.4px; color: rgba(255, 235, 245, .48); }
+
+.envelope-hit, .rose-hit {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  top: 53%;
+  transform: translate(-50%, -50%);
+  width: clamp(210px, 30vw, 310px);
+  height: clamp(145px, 20vw, 205px);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 12px;
+  outline: none;
+}
+.envelope-hit:focus-visible, .rose-hit:focus-visible, .replay:focus-visible {
+  outline: 1px solid #ffe0ed;
+  outline-offset: 8px;
+}
+.hit-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 25px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: rgba(255, 226, 239, .78);
+  font-size: 9px;
+  letter-spacing: 3px;
+  transition: opacity .4s, color .3s;
+}
+.envelope-hit:hover .hit-label, .rose-hit:hover .hit-label { color: #fff; }
+.rose-hit { width: 180px; height: 240px; top: 49%; border-radius: 50%; }
+
+.reveal {
+  position: absolute;
+  z-index: 6;
+  top: 70%;
+  left: 50%;
+  width: min(92%, 650px);
+  transform: translate(-50%, 18px);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.1s ease, transform 1.1s ease;
+  will-change: opacity, transform;
+}
+.reveal.visible { opacity: 1; transform: translate(-50%, 0); }
+.reveal h2 {
+  margin: 2px 0 0;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(65px, 10vw, 104px);
+  font-weight: 400;
+  line-height: 1.05;
+  color: #ffd2e8;
+  text-shadow: 0 0 12px rgba(255, 116, 183, .8), 0 0 38px rgba(255, 48, 143, .55);
+}
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  margin: 2px 0 10px;
+  color: #f4b8d5;
+  font-size: 18px;
+}
+.ornament span { width: 54px; height: 1px; background: linear-gradient(90deg, transparent, #d9b17c); }
+.ornament span:last-child { transform: rotate(180deg); }
+.message {
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(16px, 2vw, 21px);
+  line-height: 1.35;
+  letter-spacing: .3px;
+  color: rgba(255, 235, 244, .83);
+  margin: 0;
+}
+.signature { font-family: "Great Vibes", cursive; font-size: 25px; color: #eac8d9; margin: 9px 0 0; }
+
+.bottom-note {
+  position: absolute;
+  z-index: 5;
+  bottom: 28px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 8px;
+  letter-spacing: 3px;
+  color: rgba(255, 225, 239, .35);
+  transition: opacity .5s;
+}
+
+.replay {
+  position: absolute;
+  z-index: 8;
+  bottom: 55px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid rgba(230, 194, 151, .55);
+  border-radius: 30px;
+  padding: 11px 20px;
+  background: rgba(25, 13, 30, .45);
+  color: #f5d9e8;
+  font-size: 9px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.replay:hover { background: rgba(255, 175, 215, .12); border-color: #f2c7de; }
+
+@media (max-width: 600px) {
+  .topbar { top: 19px; gap: 12px; }
+  .eyebrow { font-size: 7px; letter-spacing: 2px; }
+  .intro { top: 13%; }
+  .intro h1 { font-size: 37px; }
+  .hint { font-size: 9px; }
+  .reveal { top: 72%; }
+  .message { font-size: 17px; }
+  .bottom-note { bottom: 20px; font-size: 7px; letter-spacing: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+/* *{box-sizing:border-box}
+:root{--pink:#ff9bcf;--rose:#ff4da6;--gold:#e9c98b;--cream:#ffe9d7}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090611;color:#fff}
+body{font-family:Manrope, sans-serif}
+button{font:inherit}
+.experience{position:relative;width:100%;height:100svh;min-height:520px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#28142f 0%,#140d20 42%,#080711 100%)}
+#universe{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.vignette,.grain{position:absolute;inset:0;pointer-events:none}
+.vignette{z-index:2;background:radial-gradient(ellipse at center,transparent 35%,rgba(4,3,10,.64) 100%)}
+.grain{z-index:3;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E")}
+.topbar{position:absolute;z-index:5;top:26px;left:0;width:100%;display:flex;align-items:center;justify-content:center;gap:22px;color:rgba(255,225,240,.56)}
+.eyebrow{font-size:9px;letter-spacing:3px;font-weight:500}
+.top-heart{font-family:Georgia,serif;color:#f4b5d7;font-size:18px}
+.intro{position:absolute;z-index:4;top:12%;left:50%;width:min(90%,650px);transform:translateX(-50%);text-align:center;transition:opacity 1s ease,transform 1s ease}
+.kicker,.reveal-kicker{font-size:9px;letter-spacing:4px;color:#d9a9c7}
+.intro h1{margin:15px 0 12px;font-family:"Cormorant Garamond",serif;font-weight:300;font-size:clamp(32px,5vw,55px);line-height:.98;color:#f9e8ef;letter-spacing:.3px}
+.intro h1 em{font-family:"Great Vibes",cursive;font-size:1.2em;font-weight:400;color:#f5b8d6}
+.hint{font-size:11px;letter-spacing:1.4px;color:rgba(255,235,245,.48)}
+.envelope-hit,.rose-hit{position:absolute;z-index:8;left:50%;top:53%;transform:translate(-50%,-50%);width:clamp(210px,30vw,310px);height:clamp(145px,20vw,205px);border:0;background:transparent;cursor:pointer;border-radius:12px;outline:none}
+.envelope-hit:focus-visible,.rose-hit:focus-visible,.replay:focus-visible{outline:1px solid #ffe0ed;outline-offset:8px}
+.hit-label{position:absolute;left:50%;top:calc(100% + 25px);transform:translateX(-50%);white-space:nowrap;color:rgba(255,226,239,.78);font-size:9px;letter-spacing:3px;transition:opacity .5s}
+.envelope-hit:hover .hit-label,.rose-hit:hover .hit-label{color:#fff}
+.rose-hit{width:180px;height:240px;top:49%;border-radius:50%;background:transparent}
+.reveal{position:absolute;z-index:6;top:70%;left:50%;width:min(92%,650px);transform:translate(-50%,18px);text-align:center;opacity:0;pointer-events:none;transition:opacity 1.4s ease,transform 1.4s ease}
+.reveal.visible{opacity:1;transform:translate(-50%,0)}
+.reveal h2{margin:2px 0 0;font-family:"Great Vibes",cursive;font-size:clamp(65px,10vw,104px);font-weight:400;line-height:1.05;color:#ffd2e8;text-shadow:0 0 12px rgba(255,116,183,.8),0 0 38px rgba(255,48,143,.55)}
+.ornament{display:flex;align-items:center;justify-content:center;gap:13px;margin:2px 0 10px;color:#f4b8d5;font-size:18px}
+.ornament span{width:54px;height:1px;background:linear-gradient(90deg,transparent,#d9b17c)}
+.ornament span:last-child{transform:rotate(180deg)}
+.message{font-family:"Cormorant Garamond",serif;font-size:clamp(16px,2vw,21px);line-height:1.35;letter-spacing:.3px;color:rgba(255,235,244,.83);margin:0}
+.signature{font-family:"Great Vibes",cursive;font-size:25px;color:#eac8d9;margin:9px 0 0}
+.bottom-note{position:absolute;z-index:5;bottom:28px;left:0;width:100%;text-align:center;font-size:8px;letter-spacing:3px;color:rgba(255,225,239,.35);transition:opacity .7s}
+.replay{position:absolute;z-index:8;bottom:55px;left:50%;transform:translateX(-50%);border:1px solid rgba(230,194,151,.55);border-radius:30px;padding:11px 20px;background:rgba(25,13,30,.45);color:#f5d9e8;font-size:9px;letter-spacing:2px;cursor:pointer;backdrop-filter:blur(8px)}
+.replay:hover{background:rgba(255,175,215,.12);border-color:#f2c7de}
+@media(max-width:600px){.topbar{top:19px;gap:12px}.eyebrow{font-size:7px;letter-spacing:2px}.intro{top:13%}.intro h1{font-size:37px}.hint{font-size:9px}.reveal{top:72%}.message{font-size:17px}.bottom-note{bottom:20px;font-size:7px;letter-spacing:2px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}} */ */ */ */ */ */ */ */ */
