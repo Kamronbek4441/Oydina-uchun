@@ -1,4 +1,64 @@
-*, *::before, *::after {
+*{margin:0;padding:0;box-sizing:border-box}
+body{height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1d0c18,#07040a 75%);font-family:Georgia,serif;color:#ffe3ee}
+canvas{position:fixed;inset:0}
+.box{position:fixed;left:0;right:0;text-align:center;opacity:0;pointer-events:none;transition:opacity 1s}
+.box.on{opacity:1;pointer-events:auto}
+button{background:transparent;border:1px solid #d99a55;color:#ffc98a;border-radius:30px;padding:10px 22px;font:12px monospace;letter-spacing:2px;cursor:pointer}
+button:hover,button:focus-visible{background:#e89a50;color:#210d10}
+#intro{top:70%}
+#intro p{font:11px monospace;letter-spacing:3px;color:#d9a878;margin-bottom:12px}
+#letter{top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:56px 20px 20px;background:#14070fee}
+#paper{width:100%;max-width:600px;min-height:0;overflow-y:auto;white-space:pre-line;line-height:1.65;font-size:clamp(15px,2.3vh,19px);text-shadow:0 0 10px #ff5c9b66}
+#final{bottom:4%}
+#final div{font-size:16px}
+#final h1{font:400 clamp(48px,9vh,80px) 'Great Vibes',cursive;color:#ffc4da;text-shadow:0 0 18px #ff3d87;margin-bottom:10px}
+#modes{position:fixed;top:12px;right:12px;display:flex;gap:6px}
+#modes button{box-shadow:none;padding:5px 10px;font-size:10px;border-color:#665;color:#ccb}
+#modes button.sel{border-color:#ffc98a;color:#ffc98a}
+button{border-color:#ff8fb8;color:#ffd6e5;font:italic 15px Georgia,serif;letter-spacing:1px;box-shadow:0 0 14px #ff4f9055}
+button:hover,button:focus-visible{background:#e8558a;color:#fff}
+#intro p{color:#ffb3cf}
+#letter{background:radial-gradient(circle,#4a1230ee,#14070fee)}
+#card{display:flex;flex-direction:column;min-height:0;width:100%;max-width:620px;padding:22px 24px;border:1px solid #ff9cc2;outline:1px solid #ff9cc255;outline-offset:6px;border-radius:24px;background:linear-gradient(160deg,#fff4f7,#ffd9e6);color:#6b1238;box-shadow:0 0 45px #ff4f9077}
+#card::before,#card::after{content:'❦ ♥ ❦';color:#c93a6e;margin:2px 0}
+#card #paper{text-shadow:none;font-style:italic;margin:8px auto}
+#nameNext{top:68%}
+#final h1{font-size:clamp(40px,7vh,68px);margin:0}
+#final p{margin:2px 0 10px}
+#final button{margin:0 5px}
+.petal{position:fixed;top:-30px;pointer-events:none;color:#ff6f9f;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(60px,110vh) rotate(360deg)}}
+#choices{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:14px;min-height:40px}
+#final #choices button{margin:0;padding:10px 14px;white-space:nowrap;font-size:clamp(12px,3.8vw,15px)}
+#choices button[hidden]{display:none}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:40px}
+.box{padding-left:12px;padding-right:12px}
+#modes{top:calc(10px + env(safe-area-inset-top,0px))}
+#modes button{min-height:28px}
+#final{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+#letter{padding-top:calc(52px + env(safe-area-inset-top,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+#paper{-webkit-overflow-scrolling:touch}
+@media (max-width:480px){
+  #card{padding:14px 16px;border-radius:18px}
+  #card #paper{font-size:15px;line-height:1.6}
+  #intro p{letter-spacing:1px}
+  #final #choices{gap:8px}
+  #final #choices button{padding:8px 11px}
+}
+@media (max-height:500px){
+  #intro{top:73%}
+  #intro p{margin-bottom:4px}
+  #nameNext{top:70%}
+  #final{bottom:4px}
+  #final div{font-size:13px}
+  #final h1{font-size:34px}
+  #final p{margin:0 0 4px;font-size:13px}
+  #final #choices{margin-bottom:4px}
+  #final button{min-height:32px;padding-top:4px;padding-bottom:4px}
+  #card::before,#card::after{display:none}
+}
+
+/* *, *::before, *::after {
   box-sizing: border-box;
 }
 
@@ -3044,4 +3104,4 @@ button{font:inherit}
 .replay{position:absolute;z-index:8;bottom:55px;left:50%;transform:translateX(-50%);border:1px solid rgba(230,194,151,.55);border-radius:30px;padding:11px 20px;background:rgba(25,13,30,.45);color:#f5d9e8;font-size:9px;letter-spacing:2px;cursor:pointer;backdrop-filter:blur(8px)}
 .replay:hover{background:rgba(255,175,215,.12);border-color:#f2c7de}
 @media(max-width:600px){.topbar{top:19px;gap:12px}.eyebrow{font-size:7px;letter-spacing:2px}.intro{top:13%}.intro h1{font-size:37px}.hint{font-size:9px}.reveal{top:72%}.message{font-size:17px}.bottom-note{bottom:20px;font-size:7px;letter-spacing:2px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}} */ */ */ */ */ */ */ */ */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}} */ */ */ */ */ */ */ */ */ */
